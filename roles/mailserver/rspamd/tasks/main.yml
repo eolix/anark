@@ -1,23 +1,64 @@
 ---
-- name: Add rspamd repository key
-  apt_key:
-    url: https://rspamd.com/apt-stable/gpg.key
+
+- name: Install Rspamd repository prerequisites
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - gnupg
     state: present
+    update_cache: true
 
-- name: Add rspamd repositories
-  lineinfile:
-    path: /etc/apt/sources.list.d/rspamd.list
-    line: "deb http://rspamd.com/apt-stable/ {{ ansible_distribution_release }} main"
-    create: yes
+- name: Create APT keyrings directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
 
-- name: Add rspamd repositories
-  lineinfile:
-    path: /etc/apt/sources.list.d/rspamd.list
-    line: "deb-src http://rspamd.com/apt-stable/ {{ ansible_distribution_release }} main"
-    create: yes
+- name: Download Rspamd repository signing key
+  ansible.builtin.get_url:
+    url: https://rspamd.com/apt-stable/gpg.key
+    dest: /tmp/rspamd-archive-key.asc
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install Rspamd repository signing key
+  ansible.builtin.shell:
+    cmd: |
+      set -o pipefail
+      gpg --dearmor --yes \
+        --output /etc/apt/keyrings/rspamd.gpg \
+        /tmp/rspamd-archive-key.asc
+    executable: /bin/bash
+  register: rspamd_key_result
+  changed_when: rspamd_key_result.rc == 0
+
+- name: Remove temporary Rspamd signing key
+  ansible.builtin.file:
+    path: /tmp/rspamd-archive-key.asc
+    state: absent
+
+- name: Add Rspamd binary repository
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/rspamd.gpg] https://rspamd.com/apt-stable/ {{ ansible_distribution_release }} main"
+    filename: rspamd
+    state: present
+    update_cache: false
+
+- name: Add Rspamd source repository
+  ansible.builtin.apt_repository:
+    repo: "deb-src [signed-by=/etc/apt/keyrings/rspamd.gpg] https://rspamd.com/apt-stable/ {{ ansible_distribution_release }} main"
+    filename: rspamd
+    state: present
+    update_cache: false
 
 - name: Update apt cache
-  apt: update_cache=yes
+  ansible.builtin.apt:
+    update_cache: true
+
 
 - name: Install rspamd packages
   apt:

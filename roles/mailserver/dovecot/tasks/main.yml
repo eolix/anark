@@ -32,6 +32,25 @@
     - dovecot.conf
     - dovecot-sql.conf.ext
 
+- name: Get installed Dovecot version
+  command: dovecot --version
+  register: dovecot_version_result
+  changed_when: false
+
+- name: Add Dovecot storage version
+  lineinfile:
+    path: /etc/dovecot/dovecot.conf
+    regexp: '^dovecot_storage_version\s*='
+    line: "dovecot_storage_version = {{ dovecot_version_result.stdout.split('-')[0] }}"
+    insertbefore: BOF
+
+- name: Add Dovecot configuration version
+  lineinfile:
+    path: /etc/dovecot/dovecot.conf
+    regexp: '^dovecot_config_version\s*='
+    line: "dovecot_config_version = {{ dovecot_version_result.stdout.split('-')[0] }}"
+    insertbefore: BOF
+
 - name: Copy Dovecot configuration files
   template:
     src: "{{ item }}.jinja2"
@@ -54,6 +73,13 @@
     - learn-spam.sieve
     - learn-ham.sieve
 
+- name: Generate DH parameters file
+  ansible.builtin.command:
+    cmd: openssl dhparam -out /etc/dovecot/dh.pem 2048
+    creates: /etc/dovecot/dh.pem
+  become: yes
+
+
 - name: Compile sieve filters
   command: /usr/bin/sievec .
   args:
@@ -66,12 +92,6 @@
     recurse: yes
     owner: vmail
     group: dovecot
-
-- name: Generate DH parameters file
-  ansible.builtin.command:
-    cmd: openssl dhparam -out /etc/dovecot/dh.pem 2048
-    creates: /etc/dovecot/dh.pem
-  become: yes
 
 - name: Make sure dovecot configuration files have the correct permissions
   file:

@@ -19,7 +19,6 @@
     - htop
     - iftop
     - iotop
-    - python3-software-properties
     - python3-pip
     - python3-setuptools
     - screen

@@ -80,20 +80,14 @@ postmaster_address=postmaster at {{ mail_domain }}
 # key=value pairs to always set specific settings.
 #import_environment = TZ
 
-##
-## Dictionary server settings
-##
+sql_driver = mysql
 
-# Dictionary can be used to store key=value lists. This is used by several
-# plugins. The dictionary can be accessed either directly or though a
-# dictionary server. The following dict block maps dictionary names to URIs
-# when the server is used. These can then be referenced using URIs in format
-# "proxy::<name>".
-
-dict {
-  #quota = mysql:/etc/dovecot/dovecot-dict-sql.conf.ext
-  #expire = sqlite:/etc/dovecot/dovecot-dict-sql.conf.ext
+mysql localhost {
+  user = vmail
+  password = {{ vmail_db_password }}
+  dbname = vmail
 }
+
 
 # Most of the actual configuration gets included below. The filenames are
 # first sorted by their ASCII value and parsed in that order. The 00-prefixes

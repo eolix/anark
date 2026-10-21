@@ -1,30 +1,20 @@
-# Authentication for SQL users. Included from 10-auth.conf.
-#
-# <doc/wiki/AuthDatabase.SQL.txt>
 
-passdb {
-  driver = sql
+# Authentication for SQL users.
+# Dovecot 2.4.1 syntax.
 
-  # Path for SQL configuration file, see example-config/dovecot-sql.conf.ext
-  args = /etc/dovecot/dovecot-sql.conf.ext
+passdb sql {
+  query = SELECT email AS user, password \
+    FROM virtual_users \
+    WHERE email = '%{user}'
+
+  default_password_scheme = SHA512-CRYPT
 }
 
-# "prefetch" user database means that the passdb already provided the
-# needed information and there's no need to do a separate userdb lookup.
-# <doc/wiki/UserDatabase.Prefetch.txt>
-#userdb {
-#  driver = prefetch
-#}
-
-userdb {
-  driver = static
-  args = uid=vmail gid=vmail home={{ mail_storage }}/vhosts/%d/%n
+userdb static {
+  allow_all_users = yes
+  fields {
+    uid = vmail
+    gid = vmail
+    home = {{ mail_storage }}/vhosts/%{user | domain}/%{user | username}
+  }
 }
-
-# If you don't have any user-specific settings, you can avoid the user_query
-# by using userdb static instead of userdb sql, for example:
-# <doc/wiki/UserDatabase.Static.txt>
-#userdb {
-  #driver = static
-  #args = uid=vmail gid=vmail home=/var/vmail/%u
-#}
