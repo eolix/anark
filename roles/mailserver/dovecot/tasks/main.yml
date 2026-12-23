@@ -41,14 +41,14 @@
   lineinfile:
     path: /etc/dovecot/dovecot.conf
     regexp: '^dovecot_storage_version\s*='
-    line: "dovecot_storage_version = {{ dovecot_version_result.stdout.split('-')[0] }}"
+    line: "dovecot_storage_version = {{ dovecot_version_result.stdout.split()[0] }}"
     insertbefore: BOF
 
 - name: Add Dovecot configuration version
   lineinfile:
     path: /etc/dovecot/dovecot.conf
     regexp: '^dovecot_config_version\s*='
-    line: "dovecot_config_version = {{ dovecot_version_result.stdout.split('-')[0] }}"
+    line: "dovecot_config_version = {{ dovecot_version_result.stdout.split()[0] }}"
     insertbefore: BOF
 
 - name: Copy Dovecot configuration files

@@ -14,6 +14,7 @@
   apt:
     state: present
     pkg:
+    - cron
     - apt-transport-https
     - git
     - htop
@@ -37,6 +38,12 @@
     - gpg
     - gpg-agent
     - libsasl2-modules
+
+- name: Enable and start cron daemon
+  ansible.builtin.systemd_service:
+    name: cron
+    enabled: true
+    state: started
 
 - name: Change hostname
   hostname:
