@@ -8,6 +8,12 @@
 - shell: /bin/rm -rf /etc/nginx/sites-enabled/*
 - shell: /bin/rm -rf /etc/nginx/sites-available/*
 
+- name: Find installed SOGo web resources path from package metadata
+  shell: "dpkg-query -L sogo | awk '$0 ~ /WebServerResources$/ { print; exit }'"
+  register: sogo_web_resources_path_result
+  changed_when: false
+  failed_when: sogo_web_resources_path_result.stdout | trim == ''
+
 - name: Copy nginx server configuration
   template:
     src: "domain.jinja2"

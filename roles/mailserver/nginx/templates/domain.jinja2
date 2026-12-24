@@ -24,7 +24,7 @@ server
    http2 on;
    server_name mail.{{ mail_domain }};
 
-   root /usr/share/GNUstep/SOGo/WebServerResources/;
+   root {{ sogo_web_resources_path_result.stdout | trim }}/;
    ssl_certificate /etc/letsencrypt/live/{% if webserver == False %}mail.{% endif %}{{ mail_domain }}/fullchain.pem;
    ssl_certificate_key /etc/letsencrypt/live/{% if webserver == False %}mail.{% endif %}{{ mail_domain }}/privkey.pem;
    ssl_protocols TLSv1.2 TLSv1.3;
@@ -57,27 +57,27 @@ server
    # Static WebServerResources
    location ^~ /SOGo.woa/WebServerResources/
    {
-      alias /usr/share/GNUstep/SOGo/WebServerResources/;
+      alias {{ sogo_web_resources_path_result.stdout | trim }}/;
       allow all;
       expires max;
    }
 
    location ^~ /SOGo/WebServerResources/
    {
-      alias /usr/share/GNUstep/SOGo/WebServerResources/;
+      alias {{ sogo_web_resources_path_result.stdout | trim }}/;
       allow all;
       expires max;
    }
 
    location ~ ^/SOGo/so/ControlPanel/Products/([^/]*)/Resources/(.*)$
    {
-      alias /usr/share/GNUstep/SOGo/$1.SOGo/Resources/$2;
+      alias {{ sogo_web_resources_path_result.stdout | trim | regex_replace('/WebServerResources$', '') }}/$1.SOGo/Resources/$2;
       expires max;
    }
 
    location ~ ^/SOGo/so/ControlPanel/Products/[^/]*UI/Resources/.*\.(jpg|png|gif|css|js)$
    {
-      alias /usr/share/GNUstep/SOGo/$1.SOGo/Resources/$2;
+      alias {{ sogo_web_resources_path_result.stdout | trim | regex_replace('/WebServerResources$', '') }}/$1.SOGo/Resources/$2;
       expires max;
    }
 
